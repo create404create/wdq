@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataVault Pro — Instant Data Lookup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090f;--panel:rgba(22,22,34,.78);--violet:#8b5cf6;--cyan:#06b6d4;--muted:#94a3b8;--line:rgba(124,58,237,.25)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 10%,rgba(124,58,237,.17),transparent 38%),radial-gradient(ellipse at 85% 35%,rgba(6,182,212,.09),transparent 32%),var(--bg);color:#f8fafc;font-family:Inter,system-ui,sans-serif}
+header{height:76px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,6vw,90px);backdrop-filter:blur(15px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.04em;font-size:19px}.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#7c3aed,#06b6d4);display:grid;place-items:center;box-shadow:0 0 24px #7c3aed55}.logo svg{width:20px}
+.tag{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+main{width:min(100% - 32px,1040px);margin:0 auto;padding:76px 0 70px}
+.hero{text-align:center;margin-bottom:35px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#c4b5fd;border:1px solid var(--line);background:#7c3aed14;padding:8px 13px;border-radius:99px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.pulse{width:7px;height:7px;border-radius:50%;background:#22d3ee;box-shadow:0 0 12px #22d3ee;animation:pulse 1.7s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.065em;line-height:1.04;margin:22px 0 13px;font-weight:900}.gradient{background:linear-gradient(100deg,#c4b5fd,#8b5cf6 48%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}.subtitle{color:var(--muted);font-size:15px;line-height:1.7;margin:0}
+.search-card{max-width:850px;margin:0 auto;padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--panel);backdrop-filter:blur(18px);box-shadow:0 20px 70px #0007,0 0 35px #7c3aed0d}
+.micro{display:block;color:#a78bfa;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
+.controls{display:grid;grid-template-columns:190px 1fr auto;gap:11px}
+select,input{height:54px;border:1px solid rgba(148,163,184,.18);border-radius:12px;background:#0c0c16;color:#f8fafc;padding:0 14px;font:500 13px Inter;outline:none;min-width:0}
+input{font-family:"JetBrains Mono",monospace;font-size:14px}select:focus,input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
+button{border:0;border-radius:12px;padding:0 23px;background:linear-gradient(110deg,#7c3aed,#8b5cf6);color:white;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 24px #7c3aed44;transition:.2s}button:hover{transform:translateY(-1px);box-shadow:0 10px 30px #7c3aed66}button:disabled{opacity:.65;cursor:wait;transform:none}
+.hint{display:flex;align-items:center;justify-content:space-between;margin-top:13px;color:#64748b;font-size:11px}.hint span:last-child{color:#67e8f9}
+.status{max-width:850px;margin:20px auto 0;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;min-height:20px}.status-dot{width:6px;height:6px;border-radius:50%;background:#64748b}.status.live .status-dot{background:#22d3ee;box-shadow:0 0 10px #22d3ee}
+.results{max-width:1000px;margin:28px auto 0}.results-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.results-head h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:0}.count{font:11px "JetBrains Mono";color:#67e8f9}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.result-card{border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:18px;animation:appear .4s both;box-shadow:0 10px 30px #0003}.result-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.result-title{font-size:13px;font-weight:700}.badge{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#67e8f9;background:#06b6d414;border:1px solid #06b6d433;border-radius:99px;padding:6px 9px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{border-bottom:1px solid #ffffff0c;padding:0 0 9px;min-width:0}.field-key{display:block;color:#a78bfa;font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:5px}.field-value{font-size:12px;line-height:1.6;overflow-wrap:anywhere;color:#e2e8f0}.field-value .field{margin-top:9px}.nested{background:#ffffff06;border:1px solid #8b5cf622;border-radius:9px;padding:9px}
+.photos{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.photos img{width:90px;height:110px;object-fit:cover;border:2px solid #8b5cf6;border-radius:10px;cursor:pointer;box-shadow:0 0 15px #7c3aed44}.empty{border:1px dashed #ffffff20;border-radius:16px;padding:38px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty-icon{font-size:25px;margin-bottom:10px}.empty strong{display:block;color:#e2e8f0;font-size:14px;margin-bottom:6px}.skeleton{height:190px;border-radius:16px;background:linear-gradient(100deg,#171725 25%,#24243a 40%,#171725 60%);background-size:200% 100%;animation:shimmer 1.3s infinite}.skeleton:nth-child(2){animation-delay:.12s}@keyframes shimmer{to{background-position:-200% 0}}@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+footer{text-align:center;padding:25px;color:#475569;font-size:11px;border-top:1px solid #ffffff0a}
+.lightbox{display:none;position:fixed;inset:0;background:#030308ed;z-index:10;align-items:center;justify-content:center;padding:25px}.lightbox.open{display:flex}.lightbox img{max-width:min(90vw,800px);max-height:85vh;object-fit:contain;border:2px solid #8b5cf6;border-radius:12px;box-shadow:0 0 35px #7c3aed55}.close{position:absolute;top:20px;right:22px;width:42px;height:42px;padding:0;border:1px solid #ffffff33;background:#171725;font-size:22px}
+.notice{max-width:850px;margin:13px auto 0;padding:10px 13px;border-radius:10px;background:#06b6d40b;border:1px solid #06b6d422;color:#9ca3af;font-size:11px;line-height:1.6}
+[dir=rtl]{font-family:"Noto Nastaliq Urdu",serif;text-align:right}
+@media(max-width:680px){header{height:66px;padding:0 18px}.tag{display:none}main{padding-top:52px}.search-card{padding:17px}.controls{grid-template-columns:1fr}.controls button{height:50px}.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.hero{margin-bottom:27px}}
+@media(max-width:390px){.fields{grid-template-columns:1fr}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 7h16M8 11h8M8 14h5"/></svg></span>DataVault <span class="gradient">Pro</span></div>
+  <div class="tag">Precision · Clarity · Control</div>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow"><span class="pulse"></span> Secure data workspace</div>
+    <h1>Instant <span class="gradient">Data Lookup</span></h1>
+    <p class="subtitle">A focused workspace for searching and reviewing your authorized data.</p>
+  </section>
+
+  <section class="search-card">
+    <label class="micro" for="type">Search configuration</label>
+    <div class="controls">
+      <select id="type" aria-label="Search category">
+        <option value="cnic">CNIC / Phone</option>
+        <option value="vehicle">Vehicle</option>
+        <option value="all">All Combined</option>
+      </select>
+      <input id="query" type="text" autocomplete="off" placeholder="Enter an authorized reference…" aria-label="Search query">
+      <button id="searchBtn" type="button">Search <span aria-hidden="true">↗</span></button>
+    </div>
+    <div class="hint"><span>Press Enter to search</span><span>Results appear instantly</span></div>
+  </section>
+
+  <div class="status" id="status"><span class="status-dot"></span><span id="statusText">Ready when you are</span></div>
+  <div class="notice">Privacy-first demo: this standalone page does not connect to private identity or vehicle-record databases. Connect only an API and dataset you are authorized to use.</div>
+
+  <section class="results">
+    <div class="results-head"><h2>Search results</h2><span class="count" id="count">0 RECORDS</span></div>
+    <div class="grid" id="results">
+      <div class="empty"><div class="empty-icon">⌕</div><strong>Your workspace is ready</strong>Enter a query to search an authorized dataset.</div>
+    </div>
+  </section>
+</main>
+<footer>DATAVAULT PRO <span style="color:#8b5cf6">•</span> PRIVATE WORKSPACE</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+  <button class="close" id="closeLightbox" aria-label="Close image preview">×</button>
+  <img id="lightboxImage" alt="Expanded record attachment">
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const typeEl = $('type'), queryEl = $('query'), button = $('searchBtn');
+const resultsEl = $('results'), statusEl = $('status'), statusText = $('statusText'), countEl = $('count');
+const placeholders = {cnic:'Enter an authorized CNIC / phone reference…',vehicle:'Enter an authorized vehicle reference…',all:'Enter an authorized search reference…'};
+typeEl.addEventListener('change', () => queryEl.placeholder = placeholders[typeEl.value]);
+
+function isImageUrl(value) {
+  return typeof value === 'string' && (/^data:image\//i.test(value) || /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(value) || value.includes('/uploads/') || value.includes('ImageLoader.aspx'));
+}
+function formatLabel(key) {
+  return String(key).replace(/_/g,' ').replace(/([A-Z])/g,' $1').replace(/\b\w/g,c=>c.toUpperCase()).trim();
+}
+function safeText(value) { return String(value); }
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+function openLightbox(url) {
+  $('lightboxImage').src = url;
+  $('lightbox').classList.add('open');
+}
+function normalizeImageUrl(url) {
+  if (url.startsWith('data:image/') || /^https?:\/\//i.test(url)) return url;
+  return 'https://example.invalid/' + url.replace(/^\/+/, '');
+}
+function collectPhotos(value, key='', output=[], depth=0) {
+  if (depth > 12 || value == null) return output;
+  if (typeof value === 'object') {
+    for (const [k,v] of Object.entries(value)) {
+      if (/_html$/i.test(k)) continue;
+      if (typeof v === 'string' && isImageUrl(v) && /(photo|image|pic|picture|avatar|cnic_front|cnic_back)/i.test(k)) output.push(v);
+      else if (typeof v === 'object') collectPhotos(v,k,output,depth+1);
+    }
+  }
+  return [...new Set(output)];
+}
+function renderValue(value, depth=0) {
+  if (value === null || value === undefined || value === '') return make('span','', 'N/A');
+  if (typeof value === 'string') {
+    if (isImageUrl(value)) {
+      const img = document.createElement('img');
+      img.src = normalizeImageUrl(value); img.alt = 'Record attachment'; img.loading = 'lazy';
+      img.style.cssText = 'max-width:120px;max-height:130px;border-radius:8px;border:1px solid #8b5cf6;cursor:pointer';
+      img.addEventListener('click',()=>openLightbox(img.src));
+      img.addEventListener('error',()=>{img.replaceWith(make('span','', '[Image unavailable]'));});
+      return img;
+    }
+    const span = make('span','',value);
+    if (/[\u0600-\u06FF]/.test(value)) span.dir='rtl';
+    return span;
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') return make('span','',String(value));
+  if (depth > 8) return make('span','', '[Nested value omitted]');
+  if (Array.isArray(value)) {
+    if (!value.length) return make('span','', '—');
+    const wrap = make('div','nested');
+    value.forEach((item)=>{const row=make('div','');row.style.marginBottom='7px';row.append(renderValue(item,depth+1));wrap.append(row);});
+    return wrap;
+  }
+  if (typeof value === 'object') {
+    const wrap=make('div','nested');
+    Object.entries(value).filter(([k])=>!/_html$/i.test(k)).forEach(([k,v])=>{
+      const row=make('div','field');
+      const label=make('span','field-key',formatLabel(k));
+      if (/[\u0600-\u06FF]/.test(k)) label.dir='rtl';
+      const val=make('div','field-value');val.append(renderValue(v,depth+1));row.append(label,val);wrap.append(row);
+    });
+    return wrap;
+  }
+  return make('span','', 'N/A');
+}
+function renderRecord(record,index) {
+  const card=make('article','result-card');
+  card.style.animationDelay=(index*80)+'ms';
+  const top=make('div','result-top');
+  const title=make('div','result-title', (record && typeof record==='object' && (record.title||record.name)) ? safeText(record.title||record.name) : `Record #${index+1}`);
+  const badge=make('span','badge','Authorized data');
+  top.append(title,badge);card.append(top);
+  const photos=collectPhotos(record);
+  if (photos.length) {
+    const gallery=make('div','photos');
+    photos.forEach(url=>{
+      const img=document.createElement('img');img.alt='Record photo';img.loading='lazy';img.src=normalizeImageUrl(url);
+      img.addEventListener('click',()=>openLightbox(img.src));
+      img.addEventListener('error',()=>img.remove());
+      gallery.append(img);
+    });
+    if (gallery.childElementCount) card.append(gallery);
+  }
+  const fields=make('div','fields');
+  if (record && typeof record==='object' && !Array.isArray(record)) {
+    Object.entries(record).filter(([k])=>!/_html$/i.test(k)).forEach(([key,value])=>{
+      if (typeof value==='string' && isImageUrl(value) && /(photo|image|pic|picture|avatar|cnic_front|cnic_back)/i.test(key)) return;
+      const field=make('div','field');
+      const label=make('span','field-key',formatLabel(key));
+      if (/[\u0600-\u06FF]/.test(key)) label.dir='rtl';
+      const val=make('div','field-value');val.append(renderValue(value));
+      field.append(label,val);fields.append(field);
+    });
+  } else {
+    const val=make('div','field-value');val.append(renderValue(record));fields.append(val);
+  }
+  card.append(fields);return card;
+}
+function showEmpty(message) {
+  resultsEl.replaceChildren();
+  const empty=make('div','empty');
+  empty.append(make('div','empty-icon','⌕'),make('strong','',message),make('span','', 'Try another query or check your authorized data source.'));
+  resultsEl.append(empty);countEl.textContent='0 RECORDS';
+}
+async function runSearch() {
+  const query=queryEl.value.trim(), type=typeEl.value;
+  if (!query) { statusText.textContent='Please enter a search reference'; queryEl.focus(); return; }
+  // This standalone demo intentionally does not call a private-record API.
+  button.disabled=true;button.textContent='Searching…';statusEl.classList.add('live');
+  statusText.textContent='Preparing secure demo search…';
+  resultsEl.replaceChildren(make('div','skeleton'),make('div','skeleton'));countEl.textContent='…';
+  await new Promise(resolve=>setTimeout(resolve,650));
+  showEmpty('No connected data source');
+  statusText.textContent='Demo mode: no external private-record API is connected';
+  button.disabled=false;button.innerHTML='Search <span aria-hidden="true">↗</span>';
+}
+button.addEventListener('click',runSearch);
+queryEl.addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();});
+$('closeLightbox').addEventListener('click',()=>$('lightbox').classList.remove('open'));
+$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').classList.remove('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lightbox').classList.remove('open');});
+</script>
+</body>
+</html>
