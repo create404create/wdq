@@ -3,71 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JASOS — CNIC & Phone Lookup</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>JASOS — Full Data Lookup</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
     background: radial-gradient(circle at top, #1e293b 0%, #0f172a 50%, #020617 100%);
-    color: #e2e8f0;
-    min-height: 100vh;
-    padding: 20px 14px 60px;
+    color: #e2e8f0; min-height: 100vh; padding: 20px 14px 70px;
   }
-  .container { max-width: 950px; margin: 0 auto; }
-
-  /* HEADER */
-  .header { text-align: center; margin-bottom: 26px; }
+  .container { max-width: 1050px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 24px; }
   .header .logo {
-    font-size: 30px; font-weight: 800; letter-spacing: -1px;
+    font-size: 32px; font-weight: 800; letter-spacing: -1px;
     background: linear-gradient(90deg, #38bdf8, #818cf8, #22c55e);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .header p { color: #94a3b8; font-size: 14px; margin-top: 6px; }
 
-  /* SEARCH BOX */
   .search-panel {
-    background: rgba(30, 41, 59, 0.85);
-    border: 1px solid #334155;
-    border-radius: 16px;
-    padding: 18px;
-    box-shadow: 0 10px 40px rgba(0,0,0,.45);
-    backdrop-filter: blur(8px);
-    margin-bottom: 20px;
+    background: rgba(30, 41, 59, 0.85); border: 1px solid #334155;
+    border-radius: 16px; padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.45);
+    backdrop-filter: blur(8px); margin-bottom: 18px;
   }
   .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
   .search-row select {
     padding: 14px 12px; border-radius: 10px; border: 1px solid #334155;
-    background: #0b1220; color: #e2e8f0; font-size: 14px; font-weight: 600;
-    outline: none; cursor: pointer;
+    background: #0b1220; color: #e2e8f0; font-size: 14px; font-weight: 600; outline: none;
   }
-  .search-row select:focus { border-color: #38bdf8; }
   .search-row input {
-    flex: 1; min-width: 200px; padding: 14px 16px;
-    border-radius: 10px; border: 1px solid #334155;
-    background: #0b1220; color: #fff; font-size: 15px; outline: none;
-    transition: .2s;
+    flex: 1; min-width: 200px; padding: 14px 16px; border-radius: 10px;
+    border: 1px solid #334155; background: #0b1220; color: #fff; font-size: 15px; outline: none;
   }
   .search-row input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
   .search-row button {
     padding: 14px 26px; border-radius: 10px; border: none;
     background: linear-gradient(135deg, #38bdf8, #2563eb);
     color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
-    transition: .2s; white-space: nowrap;
   }
-  .search-row button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(56,189,248,.4); }
-  .search-row button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
-
+  .search-row button:disabled { opacity: .55; cursor: not-allowed; }
   .quick-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .quick-tags span {
-    font-size: 12px; color: #94a3b8; background: #0b1220;
-    padding: 6px 12px; border-radius: 20px; border: 1px solid #334155;
-    cursor: pointer; transition: .2s;
+    font-size: 12px; color: #94a3b8; background: #0b1220; padding: 6px 12px;
+    border-radius: 20px; border: 1px solid #334155; cursor: pointer;
   }
   .quick-tags span:hover { border-color: #38bdf8; color: #38bdf8; }
 
-  /* STATUS */
   .status {
     padding: 13px 16px; border-radius: 10px; background: #1e293b;
     font-weight: 600; font-size: 14px; margin-bottom: 16px;
@@ -76,80 +57,84 @@
   }
   .status.ok { border-left-color: #22c55e; color: #22c55e; }
   .status.err { border-left-color: #ef4444; color: #ef4444; }
-
   .spinner {
-    width: 18px; height: 18px; border: 3px solid #334155;
-    border-top-color: #38bdf8; border-radius: 50%;
-    animation: spin 0.8s linear infinite; display: inline-block;
+    width: 18px; height: 18px; border: 3px solid #334155; border-top-color: #38bdf8;
+    border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* SUMMARY */
-  .summary {
-    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
-  }
+  .summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
   .summary .chip {
     background: #1e293b; border: 1px solid #334155; border-radius: 8px;
     padding: 8px 14px; font-size: 13px; color: #cbd5e1;
   }
   .summary .chip b { color: #38bdf8; }
 
-  /* RECORD CARD */
   .record {
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid #334155;
-    border-radius: 14px;
-    margin-bottom: 18px;
-    overflow: hidden;
-    box-shadow: 0 6px 24px rgba(0,0,0,.35);
+    background: rgba(30, 41, 59, 0.92); border: 1px solid #334155;
+    border-radius: 16px; margin-bottom: 18px; overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
   }
   .record-header {
-    display: flex; align-items: center; gap: 14px;
-    padding: 16px;
+    display: flex; align-items: flex-start; gap: 16px; padding: 18px;
     background: linear-gradient(135deg, rgba(56,189,248,.12), rgba(129,140,248,.08));
     border-bottom: 1px solid #334155;
   }
-  .avatar {
-    width: 62px; height: 62px; border-radius: 50%;
-    background: #0b1220; border: 2px solid #38bdf8;
+  .photo-box {
+    width: 110px; height: 140px; flex-shrink: 0; border-radius: 12px;
+    overflow: hidden; border: 2px solid #38bdf8; background: #0b1220;
     display: flex; align-items: center; justify-content: center;
-    font-size: 26px; font-weight: 800; color: #38bdf8;
-    flex-shrink: 0; overflow: hidden;
+    cursor: pointer; position: relative;
   }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .record-title h2 { font-size: 16px; color: #f1f5f9; margin-bottom: 4px; }
-  .record-title .sub { font-size: 12px; color: #94a3b8; }
-
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-box .initials { font-size: 34px; font-weight: 800; color: #38bdf8; }
+  .record-title { flex: 1; min-width: 0; }
+  .record-title h2 { font-size: 17px; color: #f1f5f9; margin-bottom: 5px; word-break: break-word; }
+  .record-title .sub { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
   .badge {
     display: inline-block; background: rgba(250, 204, 21, 0.15);
-    color: #facc15; padding: 4px 10px; border-radius: 6px;
-    font-size: 11px; font-weight: 600; margin: 10px 16px 0;
+    color: #facc15; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
   }
 
-  .fields { padding: 8px 16px 16px; }
+  .fields { padding: 8px 18px 18px; }
   .field-row {
     display: flex; justify-content: space-between; gap: 12px;
-    padding: 10px 4px; border-bottom: 1px solid rgba(51,65,85,.6);
-    font-size: 14px;
+    padding: 9px 4px; border-bottom: 1px solid rgba(51,65,85,.6); font-size: 14px;
   }
   .field-row:last-child { border-bottom: none; }
-  .field-label { color: #94a3b8; font-weight: 600; flex-shrink: 0; }
+  .field-label { color: #94a3b8; font-weight: 600; flex-shrink: 0; max-width: 45%; }
   .field-value { color: #e2e8f0; text-align: right; word-break: break-word; }
 
+  /* Sub-cards for nested board records */
+  .sub-card {
+    background: #0b1220; border: 1px solid #334155; border-radius: 10px;
+    padding: 12px; margin: 10px 0; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .sub-card .photo-box { width: 70px; height: 90px; }
+  .sub-card .sub-fields { flex: 1; }
+  .sub-card .sub-fields .sf-row { font-size: 13px; padding: 3px 0; color: #cbd5e1; }
+  .sub-card .sub-fields .sf-row b { color: #94a3b8; }
+
   .empty {
-    text-align: center; padding: 40px 20px; color: #64748b;
-    background: #1e293b; border-radius: 14px; border: 1px dashed #334155;
+    text-align: center; padding: 50px 20px; color: #64748b;
+    background: #1e293b; border-radius: 16px; border: 1px dashed #334155;
   }
-  .empty .icon { font-size: 40px; margin-bottom: 10px; }
+  .empty .icon { font-size: 44px; margin-bottom: 12px; }
 
-  /* PRINT / PHOTO placeholder note */
-  .photo-note {
-    font-size: 11px; color: #64748b; margin-top: 4px;
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,.92);
+    display: none; align-items: center; justify-content: center;
+    z-index: 9999; padding: 20px; cursor: zoom-out;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img {
+    max-width: 95vw; max-height: 90vh; border-radius: 12px;
+    box-shadow: 0 0 60px rgba(56,189,248,.5);
   }
 
-  @media (max-width: 600px) {
-    .search-row select { width: 100%; }
-    .search-row button { width: 100%; }
+  @media (max-width: 640px) {
+    .search-row select, .search-row button { width: 100%; }
+    .record-header { flex-direction: column; align-items: center; text-align: center; }
     .field-row { flex-direction: column; gap: 2px; }
     .field-value { text-align: left; }
   }
@@ -159,8 +144,8 @@
 <div class="container">
 
   <div class="header">
-    <div class="logo">⚡ JASOS Lookup</div>
-    <p>CNIC • Phone Number • Name — instant public records</p>
+    <div class="logo">⚡ JASOS Full Lookup</div>
+    <p>CNIC • Phone • Name — sab records + photos</p>
   </div>
 
   <div class="search-panel">
@@ -170,13 +155,13 @@
         <option value="phone">📱 Phone</option>
         <option value="name">👤 Name</option>
       </select>
-      <input id="query" type="text" placeholder="CNIC / Phone number / Name likhein..." value="3520242622817">
+      <input id="query" type="text" placeholder="CNIC / Phone / Name likhein..." value="3520242622817">
       <button id="btn" onclick="search()">🔍 Search</button>
     </div>
     <div class="quick-tags">
       <span onclick="quick('cnic','3520242622817')">CNIC: 3520242622817</span>
-      <span onclick="quick('phone','03001234567')">Phone: 03001234567</span>
-      <span onclick="quick('name','Muhammad')">Name: Muhammad</span>
+      <span onclick="quick('phone','03004146974')">Phone: 03004146974</span>
+      <span onclick="quick('name','Muhammad Javed')">Name: Muhammad Javed</span>
     </div>
   </div>
 
@@ -184,18 +169,15 @@
   <div id="results"></div>
 </div>
 
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="Preview">
+</div>
+
 <script>
 const BASE = "https://jasos1.com/api/public-routes/all-data";
 
-function buildUrl(q, t) {
-  return `${BASE}?query=${encodeURIComponent(q)}&type=${encodeURIComponent(t)}`;
-}
-
-function quick(t, q) {
-  document.getElementById("type").value = t;
-  document.getElementById("query").value = q;
-  search();
-}
+function buildUrl(q, t) { return `${BASE}?query=${encodeURIComponent(q)}&type=${encodeURIComponent(t)}`; }
+function quick(t, q) { document.getElementById("type").value = t; document.getElementById("query").value = q; search(); }
 
 async function fetchJson(url) {
   const res = await fetch(url, { headers: { "Accept": "application/json" } });
@@ -210,8 +192,7 @@ async function search() {
   const results = document.getElementById("results");
   const q = document.getElementById("query").value.trim();
   const t = document.getElementById("type").value;
-
-  if (!q) { status.className = "status err"; status.textContent = "⚠ Pehle kuch likhein (CNIC / phone / naam)"; return; }
+  if (!q) { status.className = "status err"; status.textContent = "⚠ Kuch likhein"; return; }
 
   btn.disabled = true;
   status.className = "status";
@@ -220,39 +201,63 @@ async function search() {
 
   const url = buildUrl(q, t);
   let data = null, mode = "direct";
-
-  try {
-    data = await fetchJson(url);
-  } catch (e1) {
+  try { data = await fetchJson(url); }
+  catch (e1) {
     mode = "proxy";
-    status.innerHTML = '<span class="spinner"></span> Direct fail — proxy se try...';
+    status.innerHTML = '<span class="spinner"></span> Direct fail — proxy try...';
     try {
       const proxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
       data = await fetchJson(proxy);
     } catch (e2) {
       status.className = "status err";
       status.textContent = "❌ Direct: " + e1.message + " | Proxy: " + e2.message;
-      results.innerHTML = `<div class="empty"><div class="icon">⚠️</div>Server se connect nahi ho saka.<br><small>URL: ${url}</small></div>`;
-      btn.disabled = false;
-      return;
+      btn.disabled = false; return;
     }
   }
 
   if (!data || data.success === false) {
     status.className = "status err";
-    status.textContent = "❌ Koi record nahi mila: " + (data && data.message ? data.message : "No data");
-    btn.disabled = false;
-    return;
+    status.textContent = "❌ Koi record nahi mila";
+    btn.disabled = false; return;
   }
 
   const total = data.total || (data.records ? data.records.length : 0);
   status.className = "status ok";
-  status.textContent = `✅ Success (${mode}) — ${total} record(s) mile`;
+  status.textContent = `✅ Success (${mode}) — ${total} record(s)`;
 
   render(data, q);
   btn.disabled = false;
 }
 
+/* ---------- HELPERS ---------- */
+function cleanImageUrl(val) {
+  if (!val) return "";
+  let s = String(val).trim();
+  // Agar HTML hai to <img src="..."> nikaalo
+  const m = s.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (m) return m[1];
+  // Agar URL hai
+  if (/^https?:\/\/\S+/i.test(s)) return s;
+  return "";
+}
+
+function isGandaHtmlKey(label) {
+  const l = (label || "").toLowerCase();
+  return l.includes("html") || l.includes("is image");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+}
+function escapeAttr(s) { return String(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+
+function openLightbox(src) {
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("show");
+}
+function closeLightbox() { document.getElementById("lightbox").classList.remove("show"); }
+
+/* ---------- RENDER MAIN ---------- */
 function render(data, query) {
   const results = document.getElementById("results");
   let html = `<div class="summary">
@@ -263,54 +268,129 @@ function render(data, query) {
 
   const records = data.records || [];
   if (!records.length) {
-    html += `<div class="empty"><div class="icon">🔍</div>Koi record nahi mila is number/naam ka.<br><small>Doosra CNIC ya phone try karein.</small></div>`;
-    results.innerHTML = html;
-    return;
+    html += `<div class="empty"><div class="icon">🔍</div>Koi record nahi mila.</div>`;
+    results.innerHTML = html; return;
   }
 
-  records.forEach((rec, i) => {
-    const fields = rec.fields || [];
-    const nameField = fields.find(f => (f.label || "").toLowerCase() === "name");
-    const displayName = nameField ? nameField.value : (rec.source || "Record");
-    const initials = String(displayName).trim().charAt(0).toUpperCase() || "?";
-
-    html += `<div class="record">`;
-    html += `<div class="record-header">
-      <div class="avatar">${escapeHtml(initials)}</div>
-      <div class="record-title">
-        <h2>${escapeHtml(String(displayName))}</h2>
-        <div class="sub">${escapeHtml(rec.source || "Record")}${rec.heading ? " • " + escapeHtml(rec.heading) : ""}</div>
-        <div class="photo-note">📷 Photo (agar available ho to avatar mein show hogi)</div>
-      </div>
-    </div>`;
-
-    if (rec.badge && rec.badge.text) {
-      html += `<div class="badge">${escapeHtml(rec.badge.text)}</div>`;
-    }
-
-    html += `<div class="fields">`;
-    fields.forEach(f => {
-      html += `<div class="field-row">
-        <div class="field-label">${escapeHtml(f.label || "")}</div>
-        <div class="field-value">${escapeHtml(String(f.value ?? ""))}</div>
-      </div>`;
-    });
-    html += `</div></div>`;
+  records.forEach((rec) => {
+    html += renderRecord(rec);
   });
 
   results.innerHTML = html;
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+function renderRecord(rec) {
+  const fields = rec.fields || [];
+  let photoUrl = "";
+  let cleanedFields = [];
+
+  fields.forEach(f => {
+    const label = (f.label || "").trim();
+    const val = String(f.value ?? "");
+
+    // Photo fields detect karo
+    if (/pic\s*url|customer picture url|shopkeeper picture url|photo/i.test(label) && !/html/i.test(label)) {
+      const u = cleanImageUrl(val);
+      if (u && !photoUrl) photoUrl = u;
+      // Photo field ko text list me bhi show kar sakte hain (optional)
+      return;
+    }
+    // Ganda HTML code wale fields skip
+    if (isGandaHtmlKey(label)) return;
+
+    // Nested Board records? (value me "FormNo:" wala lamba text)
+    if (val.length > 300 && val.includes("FormNo:") && val.includes("Pic URL")) {
+      cleanedFields.push({ label, value: val, isBoardBulk: true });
+      return;
+    }
+
+    cleanedFields.push({ label, value: val });
+  });
+
+  const nameField = cleanedFields.find(f => /^name$/i.test(f.label || ""));
+  const displayName = nameField ? nameField.value : (rec.source || "Record");
+  const initials = String(displayName).trim().charAt(0).toUpperCase() || "?";
+
+  let html = `<div class="record">`;
+  html += `<div class="record-header">
+    <div class="photo-box" onclick="${photoUrl ? `openLightbox('${escapeAttr(photoUrl)}')` : ''}">`;
+  if (photoUrl) {
+    html += `<img src="${escapeAttr(photoUrl)}" loading="lazy"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div class="initials" style="display:none;">${escapeHtml(initials)}</div>`;
+  } else {
+    html += `<div class="initials" style="display:flex;">${escapeHtml(initials)}</div>`;
+  }
+  html += `</div>
+    <div class="record-title">
+      <h2>${escapeHtml(String(displayName))}</h2>
+      <div class="sub">${escapeHtml(rec.source || "Record")}${rec.heading ? " • " + escapeHtml(rec.heading) : ""}</div>`;
+  if (rec.badge && rec.badge.text) html += `<span class="badge">${escapeHtml(rec.badge.text)}</span>`;
+  html += `</div></div>`;
+
+  html += `<div class="fields">`;
+  cleanedFields.forEach(f => {
+    if (f.isBoardBulk) {
+      html += renderBoardBulk(f.value);
+    } else {
+      html += `<div class="field-row">
+        <div class="field-label">${escapeHtml(f.label || "")}</div>
+        <div class="field-value">${escapeHtml(String(f.value ?? ""))}</div>
+      </div>`;
+    }
+  });
+  html += `</div></div>`;
+  return html;
 }
 
-// Enter key se search
+/* ---------- BOARD BULK PARSE (Records wali lambi string) ---------- */
+function renderBoardBulk(text) {
+  // Har student ka block "FormNo:" se alag hota hai
+  const blocks = String(text).split(/(?=FormNo:\s*\d+)/i).filter(b => b.trim().length > 20);
+  let html = `<div style="margin:10px 0;padding-top:10px;border-top:1px solid #334155;">
+    <div style="font-size:13px;color:#38bdf8;font-weight:700;margin-bottom:8px;">📋 ${blocks.length} Board Records</div>`;
+
+  blocks.forEach(block => {
+    const get = (key) => {
+      const re = new RegExp(key + "\\s*:\\s*([^,\\n]+)", "i");
+      const m = block.match(re);
+      return m ? m[1].trim() : "";
+    };
+    const name = get("Name");
+    const father = get("Father Name");
+    const dob = get("Date Of Birth");
+    const formNo = get("FormNo");
+    const examYear = get("ExamYear");
+    const rel = get("Relationship");
+    const pic = cleanImageUrl(get("Pic URL"));
+
+    let inner = `<div class="sub-card">`;
+    inner += `<div class="photo-box" onclick="${pic ? `openLightbox('${escapeAttr(pic)}')` : ''}">`;
+    if (pic) {
+      inner += `<img src="${escapeAttr(pic)}" loading="lazy"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="initials" style="display:none;font-size:24px;">${escapeHtml((name || "?")[0])}</div>`;
+    } else {
+      inner += `<div class="initials" style="display:flex;font-size:24px;">${escapeHtml((name || "?")[0])}</div>`;
+    }
+    inner += `</div><div class="sub-fields">
+      <div class="sf-row"><b>Name:</b> ${escapeHtml(name)}</div>
+      <div class="sf-row"><b>Father:</b> ${escapeHtml(father)}</div>
+      <div class="sf-row"><b>DOB:</b> ${escapeHtml(dob)}</div>
+      <div class="sf-row"><b>Form No:</b> ${escapeHtml(formNo)} &nbsp; <b>Year:</b> ${escapeHtml(examYear)}</div>
+      <div class="sf-row"><b>Relation:</b> ${escapeHtml(rel)}</div>
+    </div></div>`;
+    html += inner;
+  });
+
+  html += `</div>`;
+  return html;
+}
+
 document.getElementById("query").addEventListener("keydown", e => {
   if (e.key === "Enter") search();
 });
 
-// auto-load initial
 search();
 </script>
 </body>
