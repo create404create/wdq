@@ -1,58 +1,200 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CNIC Lookup - JASOS</title>
+<title>JASOS — CNIC & Phone Lookup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 16px; }
-  .container { max-width: 900px; margin: 0 auto; }
-  h1 { color: #38bdf8; font-size: 22px; text-align: center; margin-bottom: 18px; }
-  .search-box { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  input, select { padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0b1220; color: #fff; font-size: 15px; }
-  input { flex: 1; min-width: 200px; }
-  button { padding: 12px 24px; border: none; border-radius: 8px; background: #38bdf8; color: #0f172a; font-weight: bold; font-size: 15px; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: not-allowed; }
-  .status { padding: 12px; border-radius: 8px; background: #1e293b; font-weight: bold; margin-bottom: 14px; border-left: 4px solid #facc15; color: #facc15; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(circle at top, #1e293b 0%, #0f172a 50%, #020617 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 20px 14px 60px;
+  }
+  .container { max-width: 950px; margin: 0 auto; }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 26px; }
+  .header .logo {
+    font-size: 30px; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #22c55e);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .header p { color: #94a3b8; font-size: 14px; margin-top: 6px; }
+
+  /* SEARCH BOX */
+  .search-panel {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.45);
+    backdrop-filter: blur(8px);
+    margin-bottom: 20px;
+  }
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .search-row select {
+    padding: 14px 12px; border-radius: 10px; border: 1px solid #334155;
+    background: #0b1220; color: #e2e8f0; font-size: 14px; font-weight: 600;
+    outline: none; cursor: pointer;
+  }
+  .search-row select:focus { border-color: #38bdf8; }
+  .search-row input {
+    flex: 1; min-width: 200px; padding: 14px 16px;
+    border-radius: 10px; border: 1px solid #334155;
+    background: #0b1220; color: #fff; font-size: 15px; outline: none;
+    transition: .2s;
+  }
+  .search-row input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
+  .search-row button {
+    padding: 14px 26px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+    transition: .2s; white-space: nowrap;
+  }
+  .search-row button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(56,189,248,.4); }
+  .search-row button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+  .quick-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .quick-tags span {
+    font-size: 12px; color: #94a3b8; background: #0b1220;
+    padding: 6px 12px; border-radius: 20px; border: 1px solid #334155;
+    cursor: pointer; transition: .2s;
+  }
+  .quick-tags span:hover { border-color: #38bdf8; color: #38bdf8; }
+
+  /* STATUS */
+  .status {
+    padding: 13px 16px; border-radius: 10px; background: #1e293b;
+    font-weight: 600; font-size: 14px; margin-bottom: 16px;
+    border-left: 4px solid #facc15; color: #facc15;
+    display: flex; align-items: center; gap: 8px;
+  }
   .status.ok { border-left-color: #22c55e; color: #22c55e; }
   .status.err { border-left-color: #ef4444; color: #ef4444; }
-  .record { background: #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
-  .record h2 { font-size: 16px; color: #38bdf8; margin: 0 0 10px; }
-  .badge { display: inline-block; background: #0b1220; color: #facc15; padding: 4px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
-  table { width: 100%; border-collapse: collapse; }
-  td { padding: 8px 6px; border-bottom: 1px solid #334155; font-size: 14px; vertical-align: top; }
-  td.label { color: #94a3b8; width: 38%; font-weight: 600; }
-  td.value { color: #e2e8f0; word-break: break-word; }
-  .summary { background: #0b1220; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; color: #94a3b8; }
-  .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid #334155; border-top-color: #38bdf8; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: middle; margin-right: 8px; }
+
+  .spinner {
+    width: 18px; height: 18px; border: 3px solid #334155;
+    border-top-color: #38bdf8; border-radius: 50%;
+    animation: spin 0.8s linear infinite; display: inline-block;
+  }
   @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SUMMARY */
+  .summary {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .summary .chip {
+    background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; color: #cbd5e1;
+  }
+  .summary .chip b { color: #38bdf8; }
+
+  /* RECORD CARD */
+  .record {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(0,0,0,.35);
+  }
+  .record-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(56,189,248,.12), rgba(129,140,248,.08));
+    border-bottom: 1px solid #334155;
+  }
+  .avatar {
+    width: 62px; height: 62px; border-radius: 50%;
+    background: #0b1220; border: 2px solid #38bdf8;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: #38bdf8;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .record-title h2 { font-size: 16px; color: #f1f5f9; margin-bottom: 4px; }
+  .record-title .sub { font-size: 12px; color: #94a3b8; }
+
+  .badge {
+    display: inline-block; background: rgba(250, 204, 21, 0.15);
+    color: #facc15; padding: 4px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 600; margin: 10px 16px 0;
+  }
+
+  .fields { padding: 8px 16px 16px; }
+  .field-row {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 10px 4px; border-bottom: 1px solid rgba(51,65,85,.6);
+    font-size: 14px;
+  }
+  .field-row:last-child { border-bottom: none; }
+  .field-label { color: #94a3b8; font-weight: 600; flex-shrink: 0; }
+  .field-value { color: #e2e8f0; text-align: right; word-break: break-word; }
+
+  .empty {
+    text-align: center; padding: 40px 20px; color: #64748b;
+    background: #1e293b; border-radius: 14px; border: 1px dashed #334155;
+  }
+  .empty .icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* PRINT / PHOTO placeholder note */
+  .photo-note {
+    font-size: 11px; color: #64748b; margin-top: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .search-row select { width: 100%; }
+    .search-row button { width: 100%; }
+    .field-row { flex-direction: column; gap: 2px; }
+    .field-value { text-align: left; }
+  }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>🔍 CNIC Lookup — JASOS Live API</h1>
 
-  <div class="search-box">
-    <input id="cnic" type="text" value="3520242622817" placeholder="CNIC daalein (e.g. 3520242622817)" maxlength="15">
-    <select id="type">
-      <option value="cnic" selected>CNIC</option>
-    </select>
-    <button id="btn" onclick="lookup()">Search</button>
+  <div class="header">
+    <div class="logo">⚡ JASOS Lookup</div>
+    <p>CNIC • Phone Number • Name — instant public records</p>
   </div>
 
-  <div id="status" class="status">Ready</div>
+  <div class="search-panel">
+    <div class="search-row">
+      <select id="type">
+        <option value="cnic" selected>🪪 CNIC</option>
+        <option value="phone">📱 Phone</option>
+        <option value="name">👤 Name</option>
+      </select>
+      <input id="query" type="text" placeholder="CNIC / Phone number / Name likhein..." value="3520242622817">
+      <button id="btn" onclick="search()">🔍 Search</button>
+    </div>
+    <div class="quick-tags">
+      <span onclick="quick('cnic','3520242622817')">CNIC: 3520242622817</span>
+      <span onclick="quick('phone','03001234567')">Phone: 03001234567</span>
+      <span onclick="quick('name','Muhammad')">Name: Muhammad</span>
+    </div>
+  </div>
+
+  <div id="status" class="status">Ready — koi bhi CNIC / phone / naam search karein</div>
   <div id="results"></div>
 </div>
 
 <script>
 const BASE = "https://jasos1.com/api/public-routes/all-data";
 
-function buildUrl() {
-  const q = document.getElementById("cnic").value.trim();
-  const t = document.getElementById("type").value;
-  // wait=20 hata diya gaya hai
+function buildUrl(q, t) {
   return `${BASE}?query=${encodeURIComponent(q)}&type=${encodeURIComponent(t)}`;
+}
+
+function quick(t, q) {
+  document.getElementById("type").value = t;
+  document.getElementById("query").value = q;
+  search();
 }
 
 async function fetchJson(url) {
@@ -62,35 +204,35 @@ async function fetchJson(url) {
   return JSON.parse(text);
 }
 
-async function lookup() {
+async function search() {
   const btn = document.getElementById("btn");
   const status = document.getElementById("status");
   const results = document.getElementById("results");
-  const cnic = document.getElementById("cnic").value.trim();
+  const q = document.getElementById("query").value.trim();
+  const t = document.getElementById("type").value;
 
-  if (!cnic) { status.className = "status err"; status.textContent = "⚠ CNIC khali hai"; return; }
+  if (!q) { status.className = "status err"; status.textContent = "⚠ Pehle kuch likhein (CNIC / phone / naam)"; return; }
 
   btn.disabled = true;
   status.className = "status";
-  status.innerHTML = '<span class="spinner"></span> API call ho rahi hai...';
+  status.innerHTML = '<span class="spinner"></span> Search ho rahi hai...';
   results.innerHTML = "";
 
-  const url = buildUrl();
-  let data = null;
-  let mode = "direct";
+  const url = buildUrl(q, t);
+  let data = null, mode = "direct";
 
   try {
     data = await fetchJson(url);
   } catch (e1) {
     mode = "proxy";
-    status.innerHTML = '<span class="spinner"></span> Direct fail (' + e1.message + '), proxy se try...';
+    status.innerHTML = '<span class="spinner"></span> Direct fail — proxy se try...';
     try {
       const proxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
       data = await fetchJson(proxy);
     } catch (e2) {
       status.className = "status err";
       status.textContent = "❌ Direct: " + e1.message + " | Proxy: " + e2.message;
-      results.innerHTML = `<div class="record"><h2>Debug</h2><p>URL: ${url}</p><p>Agar browser me direct URL kholne par data aata hai lekin yahan nahi, to CORS header server par add karna hoga.</p></div>`;
+      results.innerHTML = `<div class="empty"><div class="icon">⚠️</div>Server se connect nahi ho saka.<br><small>URL: ${url}</small></div>`;
       btn.disabled = false;
       return;
     }
@@ -98,51 +240,78 @@ async function lookup() {
 
   if (!data || data.success === false) {
     status.className = "status err";
-    status.textContent = "❌ API response: " + (data && data.message ? data.message : "No data");
+    status.textContent = "❌ Koi record nahi mila: " + (data && data.message ? data.message : "No data");
     btn.disabled = false;
     return;
   }
 
+  const total = data.total || (data.records ? data.records.length : 0);
   status.className = "status ok";
-  status.textContent = `✅ Success (${mode}) — Total records: ${data.total || (data.records ? data.records.length : 0)}`;
+  status.textContent = `✅ Success (${mode}) — ${total} record(s) mile`;
 
-  renderData(data);
+  render(data, q);
   btn.disabled = false;
 }
 
-function renderData(data) {
+function render(data, query) {
   const results = document.getElementById("results");
-  let html = `<div class="summary"><strong>Query:</strong> ${data.query || ''} &nbsp;|&nbsp; <strong>Type:</strong> ${data.type || ''} &nbsp;|&nbsp; <strong>Total:</strong> ${data.total || 0}</div>`;
+  let html = `<div class="summary">
+    <div class="chip"><b>Query:</b> ${escapeHtml(data.query || query)}</div>
+    <div class="chip"><b>Type:</b> ${escapeHtml(data.type || '')}</div>
+    <div class="chip"><b>Total:</b> ${data.total || 0}</div>
+  </div>`;
 
   const records = data.records || [];
   if (!records.length) {
-    html += `<div class="record"><h2>No records found</h2></div>`;
+    html += `<div class="empty"><div class="icon">🔍</div>Koi record nahi mila is number/naam ka.<br><small>Doosra CNIC ya phone try karein.</small></div>`;
     results.innerHTML = html;
     return;
   }
 
   records.forEach((rec, i) => {
+    const fields = rec.fields || [];
+    const nameField = fields.find(f => (f.label || "").toLowerCase() === "name");
+    const displayName = nameField ? nameField.value : (rec.source || "Record");
+    const initials = String(displayName).trim().charAt(0).toUpperCase() || "?";
+
     html += `<div class="record">`;
-    html += `<h2>${i + 1}. ${rec.source || "Record"}${rec.heading ? " — " + rec.heading : ""}</h2>`;
+    html += `<div class="record-header">
+      <div class="avatar">${escapeHtml(initials)}</div>
+      <div class="record-title">
+        <h2>${escapeHtml(String(displayName))}</h2>
+        <div class="sub">${escapeHtml(rec.source || "Record")}${rec.heading ? " • " + escapeHtml(rec.heading) : ""}</div>
+        <div class="photo-note">📷 Photo (agar available ho to avatar mein show hogi)</div>
+      </div>
+    </div>`;
+
     if (rec.badge && rec.badge.text) {
-      html += `<div class="badge">${rec.badge.text}</div>`;
+      html += `<div class="badge">${escapeHtml(rec.badge.text)}</div>`;
     }
-    html += `<table>`;
-    (rec.fields || []).forEach(f => {
-      html += `<tr><td class="label">${escapeHtml(f.label || "")}</td><td class="value">${escapeHtml(String(f.value ?? ""))}</td></tr>`;
+
+    html += `<div class="fields">`;
+    fields.forEach(f => {
+      html += `<div class="field-row">
+        <div class="field-label">${escapeHtml(f.label || "")}</div>
+        <div class="field-value">${escapeHtml(String(f.value ?? ""))}</div>
+      </div>`;
     });
-    html += `</table></div>`;
+    html += `</div></div>`;
   });
 
   results.innerHTML = html;
 }
 
 function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
 }
 
-// auto-load
-lookup();
+// Enter key se search
+document.getElementById("query").addEventListener("keydown", e => {
+  if (e.key === "Enter") search();
+});
+
+// auto-load initial
+search();
 </script>
 </body>
 </html>
