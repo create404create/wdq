@@ -51,7 +51,8 @@ const BASE = "https://jasos1.com/api/public-routes/all-data";
 function buildUrl() {
   const q = document.getElementById("cnic").value.trim();
   const t = document.getElementById("type").value;
-  return `${BASE}?query=${encodeURIComponent(q)}&type=${encodeURIComponent(t)}&wait=20`;
+  // wait=20 hata diya gaya hai
+  return `${BASE}?query=${encodeURIComponent(q)}&type=${encodeURIComponent(t)}`;
 }
 
 async function fetchJson(url) {
@@ -71,7 +72,7 @@ async function lookup() {
 
   btn.disabled = true;
   status.className = "status";
-  status.innerHTML = '<span class="spinner"></span> API call ho rahi hai... (wait=20s tak)';
+  status.innerHTML = '<span class="spinner"></span> API call ho rahi hai...';
   results.innerHTML = "";
 
   const url = buildUrl();
@@ -81,7 +82,6 @@ async function lookup() {
   try {
     data = await fetchJson(url);
   } catch (e1) {
-    // fallback to CORS proxy
     mode = "proxy";
     status.innerHTML = '<span class="spinner"></span> Direct fail (' + e1.message + '), proxy se try...';
     try {
