@@ -3,159 +3,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JASOS — Full Data Lookup</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>JASOS Intelligence — Full Public Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-    background: radial-gradient(circle at top, #1e293b 0%, #0f172a 50%, #020617 100%);
-    color: #e2e8f0; min-height: 100vh; padding: 20px 14px 70px;
+  :root {
+    --bg-1: #060b18;
+    --bg-2: #0f172a;
+    --card: rgba(15, 23, 42, 0.82);
+    --card-2: rgba(30, 41, 59, 0.9);
+    --border: rgba(148, 163, 184, 0.18);
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --accent-3: #22c55e;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
   }
-  .container { max-width: 1050px; margin: 0 auto; }
-  .header { text-align: center; margin-bottom: 24px; }
-  .header .logo {
-    font-size: 32px; font-weight: 800; letter-spacing: -1px;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.22), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, rgba(99,102,241,.18), transparent 55%),
+      radial-gradient(900px 600px at 50% 120%, rgba(34,197,94,.12), transparent 60%),
+      linear-gradient(180deg, #060b18 0%, #0b1224 50%, #050912 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 80px;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1120px; margin: 0 auto; padding: 28px 16px 0; position: relative; z-index: 1; }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    display: grid; place-items: center;
+    font-size: 22px; box-shadow: 0 10px 30px rgba(56,189,248,.35);
+  }
+  .brand-name { font-size: 22px; font-weight: 900; letter-spacing: -.6px; }
+  .brand-name span {
     background: linear-gradient(90deg, #38bdf8, #818cf8, #22c55e);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .header p { color: #94a3b8; font-size: 14px; margin-top: 6px; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-  .search-panel {
-    background: rgba(30, 41, 59, 0.85); border: 1px solid #334155;
-    border-radius: 16px; padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.45);
-    backdrop-filter: blur(8px); margin-bottom: 18px;
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; color: #22c55e;
+    background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.35);
+    padding: 8px 14px; border-radius: 999px;
   }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 0 0 rgba(34,197,94,.7); animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(34,197,94,.7); }
+    70% { box-shadow: 0 0 0 10px rgba(34,197,94,0); }
+    100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+  }
+
+  /* HERO SEARCH */
+  .search-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+    backdrop-filter: blur(14px);
+    margin-bottom: 26px;
+  }
+  .search-title { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
   .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
   .search-row select {
-    padding: 14px 12px; border-radius: 10px; border: 1px solid #334155;
-    background: #0b1220; color: #e2e8f0; font-size: 14px; font-weight: 600; outline: none;
+    padding: 15px 14px; border-radius: 12px; border: 1px solid var(--border);
+    background: rgba(2,6,23,.8); color: #e2e8f0; font-size: 14px; font-weight: 700;
+    outline: none; cursor: pointer; min-width: 130px;
   }
+  .search-row select:focus { border-color: var(--accent); }
   .search-row input {
-    flex: 1; min-width: 200px; padding: 14px 16px; border-radius: 10px;
-    border: 1px solid #334155; background: #0b1220; color: #fff; font-size: 15px; outline: none;
+    flex: 1; min-width: 220px; padding: 15px 18px; border-radius: 12px;
+    border: 1px solid var(--border); background: rgba(2,6,23,.8);
+    color: #fff; font-size: 15px; outline: none; transition: .2s;
   }
-  .search-row input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
+  .search-row input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(56,189,248,.18);
+  }
   .search-row button {
-    padding: 14px 26px; border-radius: 10px; border: none;
-    background: linear-gradient(135deg, #38bdf8, #2563eb);
-    color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+    padding: 15px 28px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #38bdf8, #2563eb 60%, #6366f1);
+    color: #fff; font-weight: 800; font-size: 15px; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(37,99,235,.4);
+    transition: .2s; white-space: nowrap;
   }
-  .search-row button:disabled { opacity: .55; cursor: not-allowed; }
-  .quick-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .quick-tags span {
-    font-size: 12px; color: #94a3b8; background: #0b1220; padding: 6px 12px;
-    border-radius: 20px; border: 1px solid #334155; cursor: pointer;
-  }
-  .quick-tags span:hover { border-color: #38bdf8; color: #38bdf8; }
+  .search-row button:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(37,99,235,.55); }
+  .search-row button:active { transform: translateY(0); }
+  .search-row button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
-  .status {
-    padding: 13px 16px; border-radius: 10px; background: #1e293b;
-    font-weight: 600; font-size: 14px; margin-bottom: 16px;
-    border-left: 4px solid #facc15; color: #facc15;
-    display: flex; align-items: center; gap: 8px;
+  .quick-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .quick-tags span {
+    font-size: 12px; color: #cbd5e1; background: rgba(2,6,23,.75);
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    cursor: pointer; transition: .2s; font-weight: 600;
   }
-  .status.ok { border-left-color: #22c55e; color: #22c55e; }
+  .quick-tags span:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+  /* STATUS */
+  .status {
+    padding: 14px 18px; border-radius: 14px; background: var(--card-2);
+    font-weight: 700; font-size: 14px; margin-bottom: 18px;
+    border: 1px solid var(--border); border-left: 4px solid #facc15; color: #facc15;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.3);
+  }
+  .status.ok { border-left-color: var(--accent-3); color: var(--accent-3); }
   .status.err { border-left-color: #ef4444; color: #ef4444; }
   .spinner {
-    width: 18px; height: 18px; border: 3px solid #334155; border-top-color: #38bdf8;
-    border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block;
+    width: 18px; height: 18px; border: 3px solid rgba(148,163,184,.3);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite; display: inline-block; flex-shrink: 0;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  /* SUMMARY CHIPS */
+  .summary { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
   .summary .chip {
-    background: #1e293b; border: 1px solid #334155; border-radius: 8px;
-    padding: 8px 14px; font-size: 13px; color: #cbd5e1;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 16px; font-size: 13px; color: #cbd5e1;
+    box-shadow: 0 6px 20px rgba(0,0,0,.25);
   }
-  .summary .chip b { color: #38bdf8; }
+  .summary .chip b { color: var(--accent); font-weight: 800; }
 
+  /* RECORD CARD */
   .record {
-    background: rgba(30, 41, 59, 0.92); border: 1px solid #334155;
-    border-radius: 16px; margin-bottom: 18px; overflow: hidden;
-    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45);
+    backdrop-filter: blur(12px);
+    transition: .25s;
+    animation: rise .45s ease both;
   }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .record:hover { border-color: rgba(56,189,248,.45); box-shadow: 0 22px 60px rgba(56,189,248,.14); }
+
   .record-header {
-    display: flex; align-items: flex-start; gap: 16px; padding: 18px;
-    background: linear-gradient(135deg, rgba(56,189,248,.12), rgba(129,140,248,.08));
-    border-bottom: 1px solid #334155;
-  }
-  .photo-box {
-    width: 110px; height: 140px; flex-shrink: 0; border-radius: 12px;
-    overflow: hidden; border: 2px solid #38bdf8; background: #0b1220;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; position: relative;
-  }
-  .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .photo-box .initials { font-size: 34px; font-weight: 800; color: #38bdf8; }
-  .record-title { flex: 1; min-width: 0; }
-  .record-title h2 { font-size: 17px; color: #f1f5f9; margin-bottom: 5px; word-break: break-word; }
-  .record-title .sub { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
-  .badge {
-    display: inline-block; background: rgba(250, 204, 21, 0.15);
-    color: #facc15; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    display: flex; align-items: flex-start; gap: 18px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(56,189,248,.12), rgba(99,102,241,.08));
+    border-bottom: 1px solid var(--border);
   }
 
-  .fields { padding: 8px 18px 18px; }
+  .photo-box {
+    width: 118px; height: 150px; flex-shrink: 0; border-radius: 14px;
+    overflow: hidden; border: 2px solid rgba(56,189,248,.7);
+    background: #020617; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+    box-shadow: 0 10px 30px rgba(56,189,248,.25);
+  }
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; transition: .3s; }
+  .photo-box:hover img { transform: scale(1.06); }
+  .photo-box .initials { font-size: 38px; font-weight: 900; color: var(--accent); }
+  .photo-box .zoom-hint {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,.72); color: #fff; font-size: 10px;
+    text-align: center; padding: 4px; opacity: 0; transition: .2s; font-weight: 700;
+  }
+  .photo-box:hover .zoom-hint { opacity: 1; }
+
+  .record-title { flex: 1; min-width: 0; }
+  .record-title h2 { font-size: 19px; color: #f8fafc; margin-bottom: 6px; word-break: break-word; font-weight: 800; }
+  .record-title .sub { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .badge {
+    display: inline-block; background: rgba(250,204,21,.15); color: #facc15;
+    padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 800;
+    border: 1px solid rgba(250,204,21,.25);
+  }
+
+  /* FIELDS */
+  .fields { padding: 10px 20px 20px; }
   .field-row {
-    display: flex; justify-content: space-between; gap: 12px;
-    padding: 9px 4px; border-bottom: 1px solid rgba(51,65,85,.6); font-size: 14px;
+    display: flex; justify-content: space-between; gap: 14px;
+    padding: 11px 6px; border-bottom: 1px solid rgba(148,163,184,.12);
+    font-size: 14px;
   }
   .field-row:last-child { border-bottom: none; }
-  .field-label { color: #94a3b8; font-weight: 600; flex-shrink: 0; max-width: 45%; }
+  .field-label { color: #94a3b8; font-weight: 700; flex-shrink: 0; max-width: 44%; }
   .field-value { color: #e2e8f0; text-align: right; word-break: break-word; }
 
-  /* Sub-cards for nested board records */
+  /* NESTED SUB CARDS */
+  .sub-wrap { margin: 8px 0 4px; padding-top: 10px; border-top: 1px dashed rgba(148,163,184,.25); }
+  .sub-wrap-title { font-size: 13px; color: var(--accent); font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
   .sub-card {
-    background: #0b1220; border: 1px solid #334155; border-radius: 10px;
-    padding: 12px; margin: 10px 0; display: flex; gap: 12px; align-items: flex-start;
+    background: rgba(2,6,23,.75); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin: 10px 0;
+    display: flex; gap: 14px; align-items: flex-start;
+    transition: .2s;
   }
-  .sub-card .photo-box { width: 70px; height: 90px; }
-  .sub-card .sub-fields { flex: 1; }
-  .sub-card .sub-fields .sf-row { font-size: 13px; padding: 3px 0; color: #cbd5e1; }
-  .sub-card .sub-fields .sf-row b { color: #94a3b8; }
+  .sub-card:hover { border-color: rgba(56,189,248,.35); }
+  .sub-card .photo-box { width: 74px; height: 94px; border-radius: 10px; }
+  .sub-card .sub-fields { flex: 1; min-width: 0; }
+  .sub-card .sf-row { font-size: 13px; padding: 4px 0; color: #cbd5e1; }
+  .sub-card .sf-row b { color: #94a3b8; font-weight: 700; }
+
+  /* PARSE BLOCKS (WAPDA / eGadget Value strings) */
+  .parsed-block {
+    background: rgba(2,6,23,.72); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin: 10px 0;
+  }
+  .parsed-block .pb-title {
+    font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .parsed-block .pb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+  .parsed-block .pb-item {
+    background: rgba(15,23,42,.9); border: 1px solid rgba(148,163,184,.12);
+    border-radius: 10px; padding: 9px 12px;
+  }
+  .parsed-block .pb-item .k { font-size: 11px; color: #94a3b8; font-weight: 700; display: block; margin-bottom: 3px; }
+  .parsed-block .pb-item .v { font-size: 13px; color: #f1f5f9; word-break: break-word; }
+  .parsed-block .pb-photo { margin-top: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .parsed-block .pb-photo .photo-box { width: 86px; height: 110px; border-radius: 12px; }
 
   .empty {
-    text-align: center; padding: 50px 20px; color: #64748b;
-    background: #1e293b; border-radius: 16px; border: 1px dashed #334155;
+    text-align: center; padding: 56px 20px; color: #64748b;
+    background: var(--card-2); border-radius: 20px; border: 1px dashed rgba(148,163,184,.3);
   }
-  .empty .icon { font-size: 44px; margin-bottom: 12px; }
+  .empty .icon { font-size: 46px; margin-bottom: 14px; }
+  .empty .txt { font-size: 15px; font-weight: 600; }
 
+  /* LIGHTBOX */
   .lightbox {
-    position: fixed; inset: 0; background: rgba(0,0,0,.92);
+    position: fixed; inset: 0; background: rgba(2,6,23,.96);
     display: none; align-items: center; justify-content: center;
     z-index: 9999; padding: 20px; cursor: zoom-out;
+    backdrop-filter: blur(8px);
   }
   .lightbox.show { display: flex; }
   .lightbox img {
-    max-width: 95vw; max-height: 90vh; border-radius: 12px;
-    box-shadow: 0 0 60px rgba(56,189,248,.5);
+    max-width: 95vw; max-height: 90vh; border-radius: 14px;
+    box-shadow: 0 0 80px rgba(56,189,248,.55);
+    animation: pop .25s ease;
   }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-  @media (max-width: 640px) {
+  /* RESPONSIVE */
+  @media (max-width: 680px) {
     .search-row select, .search-row button { width: 100%; }
     .record-header { flex-direction: column; align-items: center; text-align: center; }
-    .field-row { flex-direction: column; gap: 2px; }
+    .record-title h2 { font-size: 17px; }
+    .field-row { flex-direction: column; gap: 3px; }
     .field-value { text-align: left; }
+    .sub-card { flex-direction: column; align-items: center; text-align: center; }
   }
 </style>
 </head>
 <body>
 <div class="container">
 
-  <div class="header">
-    <div class="logo">⚡ JASOS Full Lookup</div>
-    <p>CNIC • Phone • Name — sab records + photos</p>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">⚡</div>
+      <div>
+        <div class="brand-name"><span>JASOS</span> Intelligence</div>
+        <div class="brand-sub">CNIC • Phone • Name — Full Public Records with Photos</div>
+      </div>
+    </div>
+    <div class="live-badge"><span class="live-dot"></span> Live API</div>
   </div>
 
   <div class="search-panel">
+    <div class="search-title">🔎 Search Public Records</div>
     <div class="search-row">
       <select id="type">
         <option value="cnic" selected>🪪 CNIC</option>
         <option value="phone">📱 Phone</option>
         <option value="name">👤 Name</option>
       </select>
-      <input id="query" type="text" placeholder="CNIC / Phone / Name likhein..." value="3520242622817">
+      <input id="query" type="text" placeholder="CNIC / Phone number / Name likhein..." value="3520242622817">
       <button id="btn" onclick="search()">🔍 Search</button>
     </div>
     <div class="quick-tags">
@@ -192,7 +336,7 @@ async function search() {
   const results = document.getElementById("results");
   const q = document.getElementById("query").value.trim();
   const t = document.getElementById("type").value;
-  if (!q) { status.className = "status err"; status.textContent = "⚠ Kuch likhein"; return; }
+  if (!q) { status.className = "status err"; status.textContent = "⚠ Pehle kuch likhein"; return; }
 
   btn.disabled = true;
   status.className = "status";
@@ -204,13 +348,14 @@ async function search() {
   try { data = await fetchJson(url); }
   catch (e1) {
     mode = "proxy";
-    status.innerHTML = '<span class="spinner"></span> Direct fail — proxy try...';
+    status.innerHTML = '<span class="spinner"></span> Direct fail — proxy se try...';
     try {
       const proxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
       data = await fetchJson(proxy);
     } catch (e2) {
       status.className = "status err";
       status.textContent = "❌ Direct: " + e1.message + " | Proxy: " + e2.message;
+      results.innerHTML = `<div class="empty"><div class="icon">⚠️</div><div class="txt">Server se connect nahi ho saka</div></div>`;
       btn.disabled = false; return;
     }
   }
@@ -223,7 +368,7 @@ async function search() {
 
   const total = data.total || (data.records ? data.records.length : 0);
   status.className = "status ok";
-  status.textContent = `✅ Success (${mode}) — ${total} record(s)`;
+  status.textContent = `✅ Success (${mode}) — ${total} record(s) mile`;
 
   render(data, q);
   btn.disabled = false;
@@ -233,10 +378,8 @@ async function search() {
 function cleanImageUrl(val) {
   if (!val) return "";
   let s = String(val).trim();
-  // Agar HTML hai to <img src="..."> nikaalo
   const m = s.match(/<img[^>]+src=["']([^"']+)["']/i);
   if (m) return m[1];
-  // Agar URL hai
   if (/^https?:\/\/\S+/i.test(s)) return s;
   return "";
 }
@@ -268,14 +411,11 @@ function render(data, query) {
 
   const records = data.records || [];
   if (!records.length) {
-    html += `<div class="empty"><div class="icon">🔍</div>Koi record nahi mila.</div>`;
+    html += `<div class="empty"><div class="icon">🔍</div><div class="txt">Koi record nahi mila</div></div>`;
     results.innerHTML = html; return;
   }
 
-  records.forEach((rec) => {
-    html += renderRecord(rec);
-  });
-
+  records.forEach(rec => { html += renderRecord(rec); });
   results.innerHTML = html;
 }
 
@@ -288,23 +428,27 @@ function renderRecord(rec) {
     const label = (f.label || "").trim();
     const val = String(f.value ?? "");
 
-    // Photo fields detect karo
+    // Photo fields (plain URL, no HTML)
     if (/pic\s*url|customer picture url|shopkeeper picture url|photo/i.test(label) && !/html/i.test(label)) {
       const u = cleanImageUrl(val);
       if (u && !photoUrl) photoUrl = u;
-      // Photo field ko text list me bhi show kar sakte hain (optional)
       return;
     }
-    // Ganda HTML code wale fields skip
     if (isGandaHtmlKey(label)) return;
 
-    // Nested Board records? (value me "FormNo:" wala lamba text)
+    // Board bulk
     if (val.length > 300 && val.includes("FormNo:") && val.includes("Pic URL")) {
-      cleanedFields.push({ label, value: val, isBoardBulk: true });
+      cleanedFields.push({ label, value: val, kind: "board" });
       return;
     }
 
-    cleanedFields.push({ label, value: val });
+    // WAPDA / eGadget long Value strings
+    if (label.toLowerCase() === "value" || val.length > 180) {
+      cleanedFields.push({ label, value: val, kind: "parsed" });
+      return;
+    }
+
+    cleanedFields.push({ label, value: val, kind: "normal" });
   });
 
   const nameField = cleanedFields.find(f => /^name$/i.test(f.label || ""));
@@ -317,7 +461,8 @@ function renderRecord(rec) {
   if (photoUrl) {
     html += `<img src="${escapeAttr(photoUrl)}" loading="lazy"
       onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-      <div class="initials" style="display:none;">${escapeHtml(initials)}</div>`;
+      <div class="initials" style="display:none;">${escapeHtml(initials)}</div>
+      <div class="zoom-hint">🔍 Zoom</div>`;
   } else {
     html += `<div class="initials" style="display:flex;">${escapeHtml(initials)}</div>`;
   }
@@ -330,9 +475,9 @@ function renderRecord(rec) {
 
   html += `<div class="fields">`;
   cleanedFields.forEach(f => {
-    if (f.isBoardBulk) {
-      html += renderBoardBulk(f.value);
-    } else {
+    if (f.kind === "board") html += renderBoardBulk(f.value);
+    else if (f.kind === "parsed") html += renderParsedValue(f.label, f.value);
+    else {
       html += `<div class="field-row">
         <div class="field-label">${escapeHtml(f.label || "")}</div>
         <div class="field-value">${escapeHtml(String(f.value ?? ""))}</div>
@@ -343,12 +488,75 @@ function renderRecord(rec) {
   return html;
 }
 
-/* ---------- BOARD BULK PARSE (Records wali lambi string) ---------- */
+/* ---------- WAPDA / eGadget PARSER ---------- */
+function renderParsedValue(label, text) {
+  // Split into objects based on "Key: Value" pairs separated by commas,
+  // but keep URLs/HTML safe (we remove HTML first)
+  let cleanText = String(text).replace(/<figure[\s\S]*?<\/figure>/gi, "").replace(/\s+/g, " ").trim();
+
+  // Extract photo URLs from original (before stripping)
+  const photoUrls = [];
+  const imgRegex = /(?:Customer Picture URL|Shopkeeper Picture URL|Pic URL)\s*:\s*(https?:\/\/[^,\s]+)/gi;
+  let m;
+  while ((m = imgRegex.exec(String(text))) !== null) {
+    if (!photoUrls.includes(m[1])) photoUrls.push(m[1]);
+  }
+  // Also extract from <img src="">
+  const imgSrcRegex = /<img[^>]+src=["']([^"']+)["']/gi;
+  while ((m = imgSrcRegex.exec(String(text))) !== null) {
+    if (!photoUrls.includes(m[1])) photoUrls.push(m[1]);
+  }
+
+  // Parse "Key: Value" pairs
+  const pairs = [];
+  const re = /([A-Za-z][A-Za-z0-9 \/\.\-]*?)\s*:\s*([^,]+?)(?=,\s*[A-Za-z][A-Za-z0-9 \/\.\-]*?\s*:|,?\s*$)/g;
+  let match;
+  while ((match = re.exec(cleanText)) !== null) {
+    let k = match[1].trim();
+    let v = match[2].trim();
+    if (!k || !v) continue;
+    // Skip ganda fields
+    if (/is image/i.test(k) || /html/i.test(k)) continue;
+    if (/^(customer picture url|shopkeeper picture url|pic url)$/i.test(k)) continue;
+    pairs.push({ k, v });
+  }
+
+  if (!pairs.length && !photoUrls.length) {
+    // Fallback: just show text
+    return `<div class="parsed-block"><div class="pb-title">📄 ${escapeHtml(label)}</div>
+      <div style="font-size:13px;color:#cbd5e1;white-space:pre-wrap;">${escapeHtml(cleanText)}</div></div>`;
+  }
+
+  let html = `<div class="parsed-block">`;
+  html += `<div class="pb-title">📄 ${escapeHtml(label)} — Parsed</div>`;
+  if (pairs.length) {
+    html += `<div class="pb-grid">`;
+    pairs.forEach(p => {
+      html += `<div class="pb-item"><span class="k">${escapeHtml(p.k)}</span><span class="v">${escapeHtml(p.v)}</span></div>`;
+    });
+    html += `</div>`;
+  }
+  if (photoUrls.length) {
+    html += `<div class="pb-photo">`;
+    photoUrls.forEach((u, i) => {
+      html += `<div class="photo-box" onclick="openLightbox('${escapeAttr(u)}')">
+        <img src="${escapeAttr(u)}" loading="lazy"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="initials" style="display:none;font-size:22px;">📷</div>
+        <div class="zoom-hint">🔍 Zoom</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+/* ---------- BOARD BULK ---------- */
 function renderBoardBulk(text) {
-  // Har student ka block "FormNo:" se alag hota hai
   const blocks = String(text).split(/(?=FormNo:\s*\d+)/i).filter(b => b.trim().length > 20);
-  let html = `<div style="margin:10px 0;padding-top:10px;border-top:1px solid #334155;">
-    <div style="font-size:13px;color:#38bdf8;font-weight:700;margin-bottom:8px;">📋 ${blocks.length} Board Records</div>`;
+  let html = `<div class="sub-wrap">
+    <div class="sub-wrap-title">📋 ${blocks.length} Board Records</div>`;
 
   blocks.forEach(block => {
     const get = (key) => {
@@ -362,14 +570,17 @@ function renderBoardBulk(text) {
     const formNo = get("FormNo");
     const examYear = get("ExamYear");
     const rel = get("Relationship");
-    const pic = cleanImageUrl(get("Pic URL"));
+    let pic = get("Pic URL");
+    if (/^<img/i.test(pic)) pic = cleanImageUrl(pic);
+    if (!/^https?:\/\//i.test(pic)) pic = cleanImageUrl(block);
 
-    let inner = `<div class="sub-card">`;
-    inner += `<div class="photo-box" onclick="${pic ? `openLightbox('${escapeAttr(pic)}')` : ''}">`;
+    let inner = `<div class="sub-card">
+      <div class="photo-box" onclick="${pic ? `openLightbox('${escapeAttr(pic)}')` : ''}">`;
     if (pic) {
       inner += `<img src="${escapeAttr(pic)}" loading="lazy"
         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-        <div class="initials" style="display:none;font-size:24px;">${escapeHtml((name || "?")[0])}</div>`;
+        <div class="initials" style="display:none;font-size:24px;">${escapeHtml((name || "?")[0])}</div>
+        <div class="zoom-hint">🔍</div>`;
     } else {
       inner += `<div class="initials" style="display:flex;font-size:24px;">${escapeHtml((name || "?")[0])}</div>`;
     }
@@ -377,12 +588,11 @@ function renderBoardBulk(text) {
       <div class="sf-row"><b>Name:</b> ${escapeHtml(name)}</div>
       <div class="sf-row"><b>Father:</b> ${escapeHtml(father)}</div>
       <div class="sf-row"><b>DOB:</b> ${escapeHtml(dob)}</div>
-      <div class="sf-row"><b>Form No:</b> ${escapeHtml(formNo)} &nbsp; <b>Year:</b> ${escapeHtml(examYear)}</div>
+      <div class="sf-row"><b>Form:</b> ${escapeHtml(formNo)} &nbsp; <b>Year:</b> ${escapeHtml(examYear)}</div>
       <div class="sf-row"><b>Relation:</b> ${escapeHtml(rel)}</div>
     </div></div>`;
     html += inner;
   });
-
   html += `</div>`;
   return html;
 }
